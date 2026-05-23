@@ -1,0 +1,11 @@
+package ism.l3.spring.service;
+
+import java.util.List;
+
+import ism.l3.spring.entity.Patient;
+
+public interface PatientService {
+    Patient creerPatient(Patient patient);
+    List<Patient> listerPatients();
+    Patient findById(Long id);
+}

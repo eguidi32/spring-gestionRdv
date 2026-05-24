@@ -28,4 +28,47 @@ public class PatientServiceImpl implements PatientService {
     public Patient findById(Long id) {
         return patientRepository.findById(id).orElse(null);
     }
+
+    @Override
+    public Patient modifierPatient(Long id, Patient patient) {
+        Patient existing = findById(id);
+        if (existing == null) {
+            return null;
+        }
+        existing.setNom(patient.getNom());
+        existing.setPrenom(patient.getPrenom());
+        existing.setTelephone(patient.getTelephone());
+        existing.setEmail(patient.getEmail());
+        return patientRepository.save(existing);
+    }
+
+    @Override
+    public Patient modifierPartiellement(Long id, Patient patient) {
+        Patient existing = findById(id);
+        if (existing == null) {
+            return null;
+        }
+        if (patient.getNom() != null) {
+            existing.setNom(patient.getNom());
+        }
+        if (patient.getPrenom() != null) {
+            existing.setPrenom(patient.getPrenom());
+        }
+        if (patient.getTelephone() != null) {
+            existing.setTelephone(patient.getTelephone());
+        }
+        if (patient.getEmail() != null) {
+            existing.setEmail(patient.getEmail());
+        }
+        return patientRepository.save(existing);
+    }
+
+    @Override
+    public boolean supprimerPatient(Long id) {
+        if (!patientRepository.existsById(id)) {
+            return false;
+        }
+        patientRepository.deleteById(id);
+        return true;
+    }
 }

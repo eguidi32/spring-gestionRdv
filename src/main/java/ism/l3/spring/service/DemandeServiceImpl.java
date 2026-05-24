@@ -23,4 +23,57 @@ public class DemandeServiceImpl implements DemandeService {
     public List<DemandeRendezVous> listerDemandes() {
         return demandeRepository.findAll();
     }
+
+    @Override
+    public List<DemandeRendezVous> listerDemandesPatient(Long patientId) {
+        return demandeRepository.findByPatientId(patientId);
+    }
+
+    @Override
+    public DemandeRendezVous findById(Long id) {
+        return demandeRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public DemandeRendezVous modifierDemande(Long id, DemandeRendezVous demande) {
+        DemandeRendezVous existing = findById(id);
+        if (existing == null) {
+            return null;
+        }
+        existing.setDateDemande(demande.getDateDemande());
+        existing.setDescription(demande.getDescription());
+        existing.setSpecialite(demande.getSpecialite());
+        existing.setPatient(demande.getPatient());
+        return demandeRepository.save(existing);
+    }
+
+    @Override
+    public DemandeRendezVous modifierPartiellement(Long id, DemandeRendezVous demande) {
+        DemandeRendezVous existing = findById(id);
+        if (existing == null) {
+            return null;
+        }
+        if (demande.getDateDemande() != null) {
+            existing.setDateDemande(demande.getDateDemande());
+        }
+        if (demande.getDescription() != null) {
+            existing.setDescription(demande.getDescription());
+        }
+        if (demande.getSpecialite() != null) {
+            existing.setSpecialite(demande.getSpecialite());
+        }
+        if (demande.getPatient() != null) {
+            existing.setPatient(demande.getPatient());
+        }
+        return demandeRepository.save(existing);
+    }
+
+    @Override
+    public boolean supprimerDemande(Long id) {
+        if (!demandeRepository.existsById(id)) {
+            return false;
+        }
+        demandeRepository.deleteById(id);
+        return true;
+    }
 }

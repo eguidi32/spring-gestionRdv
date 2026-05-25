@@ -1,5 +1,7 @@
 package ism.l3.spring.dto;
 
+import java.time.LocalDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -11,4 +13,5 @@ public class PatientResponse {
     private String prenom;
     private String telephone;
     private String email;
+    private LocalDateTime dateCreation;
 }

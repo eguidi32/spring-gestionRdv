@@ -24,6 +24,7 @@ public class PatientMapper {
                 patient.getNom(),
                 patient.getPrenom(),
                 patient.getTelephone(),
-                patient.getEmail());
+                patient.getEmail(),
+                patient.getDateCreation());
     }
 }

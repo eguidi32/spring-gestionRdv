@@ -33,10 +33,11 @@ public class DemandeRendezVousController {
     private final DemandeRendezVousMapper demandeMapper;
 
     @GetMapping
-    public List<DemandeRendezVousResponse> listerDemandes() {
-        return demandeService.listerDemandes().stream()
+    public ResponseEntity<List<DemandeRendezVousResponse>> listerDemandes() {
+        List<DemandeRendezVousResponse> demandes = demandeService.listerDemandes().stream()
                 .map(demandeMapper::toResponse)
                 .toList();
+        return ResponseEntity.ok(demandes);
     }
 
     @GetMapping("/{id}")

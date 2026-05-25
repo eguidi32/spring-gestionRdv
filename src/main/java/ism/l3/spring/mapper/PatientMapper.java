@@ -10,12 +10,12 @@ import ism.l3.spring.entity.Patient;
 public class PatientMapper {
 
     public Patient toEntity(PatientRequest request) {
-        Patient patient = new Patient();
-        patient.setNom(request.getNom());
-        patient.setPrenom(request.getPrenom());
-        patient.setTelephone(request.getTelephone());
-        patient.setEmail(request.getEmail());
-        return patient;
+        return Patient.builder()
+                .nom(request.nom())
+                .prenom(request.prenom())
+                .telephone(request.telephone())
+                .email(request.email())
+                .build();
     }
 
     public PatientResponse toResponse(Patient patient) {

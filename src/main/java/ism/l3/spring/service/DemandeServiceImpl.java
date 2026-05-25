@@ -39,6 +39,10 @@ public class DemandeServiceImpl implements DemandeService {
     @Override
     public DemandeRendezVous modifierDemande(Long id, DemandeRendezVous demande) {
         DemandeRendezVous existing = findById(id);
+        existing.setNumero(demande.getNumero());
+        existing.setDate(demande.getDate());
+        existing.setHeureDebut(demande.getHeureDebut());
+        existing.setHeureFin(demande.getHeureFin());
         existing.setDateDemande(demande.getDateDemande());
         existing.setDescription(demande.getDescription());
         existing.setSpecialite(demande.getSpecialite());
@@ -49,6 +53,18 @@ public class DemandeServiceImpl implements DemandeService {
     @Override
     public DemandeRendezVous modifierPartiellement(Long id, DemandeRendezVous demande) {
         DemandeRendezVous existing = findById(id);
+        if (demande.getNumero() != null) {
+            existing.setNumero(demande.getNumero());
+        }
+        if (demande.getDate() != null) {
+            existing.setDate(demande.getDate());
+        }
+        if (demande.getHeureDebut() != null) {
+            existing.setHeureDebut(demande.getHeureDebut());
+        }
+        if (demande.getHeureFin() != null) {
+            existing.setHeureFin(demande.getHeureFin());
+        }
         if (demande.getDateDemande() != null) {
             existing.setDateDemande(demande.getDateDemande());
         }

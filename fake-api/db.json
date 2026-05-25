@@ -28,6 +28,10 @@
   "demandes-rendez-vous": [
     {
       "id": 1,
+      "numero": "DRV-001",
+      "date": "2026-05-25",
+      "heureDebut": "14:30:00",
+      "heureFin": "15:00:00",
       "dateDemande": "2026-05-25T14:30:00",
       "description": "Consultation de contrôle",
       "specialite": "GENERALISTE",
@@ -35,6 +39,10 @@
     },
     {
       "id": 2,
+      "numero": "DRV-002",
+      "date": "2026-05-27",
+      "heureDebut": "10:00:00",
+      "heureFin": "10:45:00",
       "dateDemande": "2026-05-27T10:00:00",
       "description": "Douleurs thoraciques",
       "specialite": "CARDIOLOGIE",

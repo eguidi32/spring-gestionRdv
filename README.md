@@ -87,7 +87,11 @@ Exemple de création :
 
 ```json
 {
-  "dateDemande": "2026-05-23T14:30:00",
+  "numero": "DRV-003",
+  "date": "2026-05-28",
+  "heureDebut": "09:00:00",
+  "heureFin": "09:30:00",
+  "dateDemande": "2026-05-28T09:00:00",
   "description": "Consultation de contrôle",
   "specialite": "GENERALISTE",
   "patientId": 1
@@ -112,7 +116,9 @@ Codes de statut utilisés :
 - Les contrôleurs retournent des `ResponseEntity` pour maîtriser les codes HTTP.
 - Les entités ne sont pas exposées directement : les échanges passent par des DTO.
 - Les DTO d'entrée sont validés avant le traitement métier.
+- Les DTO sont des `record` Java immutables.
 - Les erreurs sont centralisées dans un `GlobalExceptionHandler`.
+- Les données de test sont chargées par des fixtures ordonnées avec `@Order`.
 
 Exemple de réponse d'erreur :
 

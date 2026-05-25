@@ -1,18 +1,21 @@
 package ism.l3.spring.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import ism.l3.spring.entity.Specialite;
-import lombok.AllArgsConstructor;
-import lombok.Data;
 
-@Data
-@AllArgsConstructor
-public class DemandeRendezVousResponse {
-    private Long id;
-    private LocalDateTime dateDemande;
-    private String description;
-    private Specialite specialite;
-    private Long patientId;
-    private String patientNomComplet;
+public record DemandeRendezVousResponse(
+    Long id,
+    String numero,
+    LocalDate date,
+    LocalTime heureDebut,
+    LocalTime heureFin,
+    LocalDateTime dateDemande,
+    String description,
+    Specialite specialite,
+    Long patientId,
+    String patientNomComplet
+) {
 }

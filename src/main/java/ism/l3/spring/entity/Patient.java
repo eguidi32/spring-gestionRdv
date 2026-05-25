@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -21,6 +22,7 @@ import lombok.ToString;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @Entity
 @ToString(exclude = "demandes")
 @EqualsAndHashCode(exclude = "demandes")
@@ -36,6 +38,7 @@ public class Patient {
     private String email;
     private LocalDateTime dateCreation;
 
+    @Builder.Default
     @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<DemandeRendezVous> demandes = new ArrayList<>();
 

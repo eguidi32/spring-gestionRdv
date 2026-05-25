@@ -49,7 +49,7 @@ public class DemandeRendezVousController {
 
     @PostMapping
     public ResponseEntity<DemandeRendezVousResponse> creerDemande(@Valid @RequestBody DemandeRendezVousRequest request) {
-        Patient patient = patientService.findById(request.getPatientId());
+        Patient patient = patientService.findById(request.patientId());
         DemandeRendezVous saved = demandeService.creerDemande(demandeMapper.toEntity(request, patient));
         return ResponseEntity.status(HttpStatus.CREATED).body(demandeMapper.toResponse(saved));
     }
@@ -57,7 +57,7 @@ public class DemandeRendezVousController {
     @PutMapping("/{id}")
     public ResponseEntity<DemandeRendezVousResponse> modifierDemande(@PathVariable Long id,
             @Valid @RequestBody DemandeRendezVousRequest request) {
-        Patient patient = patientService.findById(request.getPatientId());
+        Patient patient = patientService.findById(request.patientId());
         DemandeRendezVous demande = demandeService.modifierDemande(id, demandeMapper.toEntity(request, patient));
         return ResponseEntity.ok(demandeMapper.toResponse(demande));
     }
@@ -65,7 +65,7 @@ public class DemandeRendezVousController {
     @PatchMapping("/{id}")
     public ResponseEntity<DemandeRendezVousResponse> modifierPartiellement(@PathVariable Long id,
             @RequestBody DemandeRendezVousRequest request) {
-        Patient patient = request.getPatientId() == null ? null : patientService.findById(request.getPatientId());
+        Patient patient = request.patientId() == null ? null : patientService.findById(request.patientId());
         DemandeRendezVous demande = demandeService.modifierPartiellement(id, demandeMapper.toEntity(request, patient));
         return ResponseEntity.ok(demandeMapper.toResponse(demande));
     }

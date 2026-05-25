@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import ism.l3.spring.entity.DemandeRendezVous;
 import ism.l3.spring.entity.Patient;
 import ism.l3.spring.entity.Specialite;
+import ism.l3.spring.exception.ResourceNotFoundException;
 import ism.l3.spring.service.DemandeService;
 import ism.l3.spring.service.PatientService;
 import lombok.RequiredArgsConstructor;
@@ -85,8 +86,10 @@ public class ConsoleMenu {
         System.out.println("--- Nouvelle demande ---");
         System.out.print("ID patient: ");
         Long patientId = Long.parseLong(sc.nextLine().trim());
-        Patient patient = patientService.findById(patientId);
-        if (patient == null) {
+        Patient patient;
+        try {
+            patient = patientService.findById(patientId);
+        } catch (ResourceNotFoundException e) {
             System.out.println("Patient introuvable");
             return;
         }

@@ -1,5 +1,7 @@
 package ism.l3.spring.mapper;
 
+import java.time.LocalDateTime;
+
 import org.springframework.stereotype.Component;
 
 import ism.l3.spring.dto.DemandeRendezVousRequest;
@@ -10,13 +12,28 @@ import ism.l3.spring.entity.Patient;
 @Component
 public class DemandeRendezVousMapper {
 
+    private final DateMapper dateMapper;
+
+    public DemandeRendezVousMapper(DateMapper dateMapper) {
+        this.dateMapper = dateMapper;
+    }
+
     public DemandeRendezVous toEntity(DemandeRendezVousRequest request, Patient patient) {
-        DemandeRendezVous demande = new DemandeRendezVous();
-        demande.setDateDemande(request.getDateDemande());
-        demande.setDescription(request.getDescription());
-        demande.setSpecialite(request.getSpecialite());
-        demande.setPatient(patient);
-        return demande;
+        LocalDateTime dateDemande = request.dateDemande();
+        if (dateDemande == null && request.date() != null && request.heureDebut() != null) {
+            dateDemande = LocalDateTime.of(request.date(), request.heureDebut());
+        }
+
+        return DemandeRendezVous.builder()
+                .numero(request.numero())
+                .date(request.date())
+                .heureDebut(request.heureDebut())
+                .heureFin(request.heureFin())
+                .dateDemande(dateDemande)
+                .description(request.description())
+                .specialite(request.specialite())
+                .patient(patient)
+                .build();
     }
 
     public DemandeRendezVousResponse toResponse(DemandeRendezVous demande) {
@@ -26,7 +43,11 @@ public class DemandeRendezVousMapper {
 
         return new DemandeRendezVousResponse(
                 demande.getId(),
-                demande.getDateDemande(),
+                demande.getNumero(),
+                dateMapper.toFrenchDate(demande.getDate()),
+                dateMapper.toFrenchTime(demande.getHeureDebut()),
+                dateMapper.toFrenchTime(demande.getHeureFin()),
+                dateMapper.toFrenchDateTime(demande.getDateDemande()),
                 demande.getDescription(),
                 demande.getSpecialite(),
                 patientId,

@@ -28,6 +28,48 @@ Paramètres H2 :
 
 Des données de test sont insérées automatiquement au démarrage avec des fixtures `CommandLineRunner` ordonnées.
 
+## Sécurité JWT
+
+Les routes `/api/v1/patients/**` et `/api/v1/demandes-rendez-vous/**` sont protégées par un token JWT.
+Les routes d'authentification, Swagger et H2 restent publiques.
+Les lectures (`GET`) sont accessibles aux rôles `USER` et `ADMIN`, tandis que les créations, modifications et suppressions sont réservées au rôle `ADMIN`.
+
+Comptes de test :
+
+| Login | Mot de passe | Rôle |
+| --- | --- | --- |
+| `admin` | `admin123` | `ADMIN` |
+| `user` | `user123` | `USER` |
+
+Connexion :
+
+```http
+POST /api/v1/auth/login
+Content-Type: application/json
+```
+
+```json
+{
+  "username": "admin",
+  "password": "admin123"
+}
+```
+
+Utilisation du token :
+
+```http
+Authorization: Bearer <token>
+```
+
+Déconnexion :
+
+```http
+POST /api/v1/auth/logout
+Authorization: Bearer <token>
+```
+
+La clé JWT est configurable avec la variable d'environnement `JWT_SECRET`.
+
 ## Fake API avec JSON Server
 
 Un fichier de simulation est disponible dans `fake-api/db.json`.
@@ -106,6 +148,8 @@ Codes de statut utilisés :
 | `200` | Requête traitée avec succès |
 | `201` | Ressource créée |
 | `400` | Requête invalide ou données non valides |
+| `401` | Non authentifié ou identifiants invalides |
+| `403` | Authentifié mais accès interdit |
 | `404` | Ressource introuvable |
 | `500` | Erreur interne du serveur |
 
@@ -140,6 +184,7 @@ Toutes les routes retournent une réponse structurée avec les mêmes clés.
 - Les DTO d'entrée sont validés avant le traitement métier.
 - Les DTO sont des `record` Java immutables.
 - Les erreurs sont centralisées dans un `GlobalExceptionHandler`.
+- Spring Security protège les ressources avec une configuration stateless et un JWT envoyé dans le header `Authorization`.
 - Les données de test sont chargées par des fixtures ordonnées avec `@Order`.
 
 Exemple de réponse d'erreur :

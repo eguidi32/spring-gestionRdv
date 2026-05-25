@@ -7,6 +7,7 @@ import ism.l3.spring.dto.RestResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -60,6 +61,15 @@ public class GlobalExceptionHandler {
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
                 exception.getMessage(),
+                null);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<RestResponse<Void>> handleAuthentication(AuthenticationException exception,
+            HttpServletRequest request) {
+        return buildResponse(
+                HttpStatus.UNAUTHORIZED,
+                "Identifiants invalides",
                 null);
     }
 

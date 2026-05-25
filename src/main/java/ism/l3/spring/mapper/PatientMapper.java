@@ -9,13 +9,19 @@ import ism.l3.spring.entity.Patient;
 @Component
 public class PatientMapper {
 
+    private final DateMapper dateMapper;
+
+    public PatientMapper(DateMapper dateMapper) {
+        this.dateMapper = dateMapper;
+    }
+
     public Patient toEntity(PatientRequest request) {
-        Patient patient = new Patient();
-        patient.setNom(request.getNom());
-        patient.setPrenom(request.getPrenom());
-        patient.setTelephone(request.getTelephone());
-        patient.setEmail(request.getEmail());
-        return patient;
+        return Patient.builder()
+                .nom(request.nom())
+                .prenom(request.prenom())
+                .telephone(request.telephone())
+                .email(request.email())
+                .build();
     }
 
     public PatientResponse toResponse(Patient patient) {
@@ -24,6 +30,7 @@ public class PatientMapper {
                 patient.getNom(),
                 patient.getPrenom(),
                 patient.getTelephone(),
-                patient.getEmail());
+                patient.getEmail(),
+                dateMapper.toFrenchDateTime(patient.getDateCreation()));
     }
 }

@@ -25,6 +25,14 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
+    public List<Patient> rechercherParNom(String nom) {
+        if (nom == null || nom.isBlank()) {
+            return listerPatients();
+        }
+        return patientRepository.rechercherParNom(nom.trim());
+    }
+
+    @Override
     public Patient findById(Long id) {
         return patientRepository.findById(id).orElse(null);
     }

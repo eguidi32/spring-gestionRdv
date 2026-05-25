@@ -1,0 +1,44 @@
+{
+  "patients": [
+    {
+      "id": 1,
+      "nom": "Diop",
+      "prenom": "Awa",
+      "telephone": "771234567",
+      "email": "awa.diop@example.com",
+      "dateCreation": "2026-05-24T09:00:00"
+    },
+    {
+      "id": 2,
+      "nom": "Ba",
+      "prenom": "Moussa",
+      "telephone": "781112233",
+      "email": "moussa.ba@example.com",
+      "dateCreation": "2026-05-24T09:05:00"
+    },
+    {
+      "id": 3,
+      "nom": "Ndiaye",
+      "prenom": "Fatou",
+      "telephone": "762223344",
+      "email": "fatou.ndiaye@example.com",
+      "dateCreation": "2026-05-24T09:10:00"
+    }
+  ],
+  "demandes-rendez-vous": [
+    {
+      "id": 1,
+      "dateDemande": "2026-05-25T14:30:00",
+      "description": "Consultation de contrôle",
+      "specialite": "GENERALISTE",
+      "patientId": 1
+    },
+    {
+      "id": 2,
+      "dateDemande": "2026-05-27T10:00:00",
+      "description": "Douleurs thoraciques",
+      "specialite": "CARDIOLOGIE",
+      "patientId": 2
+    }
+  ]
+}

@@ -9,6 +9,12 @@ import ism.l3.spring.entity.Patient;
 @Component
 public class PatientMapper {
 
+    private final DateMapper dateMapper;
+
+    public PatientMapper(DateMapper dateMapper) {
+        this.dateMapper = dateMapper;
+    }
+
     public Patient toEntity(PatientRequest request) {
         return Patient.builder()
                 .nom(request.nom())
@@ -25,6 +31,6 @@ public class PatientMapper {
                 patient.getPrenom(),
                 patient.getTelephone(),
                 patient.getEmail(),
-                patient.getDateCreation());
+                dateMapper.toFrenchDateTime(patient.getDateCreation()));
     }
 }

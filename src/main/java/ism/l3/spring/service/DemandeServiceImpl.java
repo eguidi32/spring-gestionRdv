@@ -2,6 +2,8 @@ package ism.l3.spring.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import ism.l3.spring.entity.DemandeRendezVous;
@@ -26,8 +28,18 @@ public class DemandeServiceImpl implements DemandeService {
     }
 
     @Override
+    public Page<DemandeRendezVous> listerDemandes(Pageable pageable) {
+        return demandeRepository.findAll(pageable);
+    }
+
+    @Override
     public List<DemandeRendezVous> listerDemandesPatient(Long patientId) {
         return demandeRepository.findByPatientId(patientId);
+    }
+
+    @Override
+    public Page<DemandeRendezVous> listerDemandesPatient(Long patientId, Pageable pageable) {
+        return demandeRepository.findByPatientId(patientId, pageable);
     }
 
     @Override

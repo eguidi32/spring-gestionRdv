@@ -14,7 +14,7 @@ Liens utiles :
 
 | Outil | URL |
 | --- | --- |
-| API Spring Boot | `http://localhost:10000/api` |
+| API Spring Boot | `http://localhost:10000/api/v1` |
 | Console H2 | `http://localhost:10000/h2-console` |
 | Documentation Swagger/OpenAPI | `http://localhost:10000/swagger-ui.html` |
 
@@ -26,7 +26,7 @@ Paramètres H2 :
 | User Name | `sa` |
 | Password | laisser vide |
 
-Des données de test sont insérées automatiquement au démarrage avec un `CommandLineRunner`.
+Des données de test sont insérées automatiquement au démarrage avec des fixtures `CommandLineRunner` ordonnées.
 
 ## Fake API avec JSON Server
 
@@ -45,21 +45,21 @@ Ressources simulées :
 
 ## API REST
 
-Toutes les ressources sont exposées sous le préfixe `/api`.
+Toutes les ressources sont exposées sous le préfixe `/api/v1`.
 
 ### Patients
 
 | Méthode | URL | Rôle |
 | --- | --- | --- |
-| `GET` | `/api/patients` | Lister les patients |
-| `GET` | `/api/patients?nom=diop` | Filtrer les patients par nom |
-| `GET` | `/api/patients?page=0&size=3` | Paginer les patients |
-| `GET` | `/api/patients/{id}` | Afficher un patient |
-| `POST` | `/api/patients` | Créer un patient |
-| `PUT` | `/api/patients/{id}` | Remplacer toutes les informations d'un patient |
-| `PATCH` | `/api/patients/{id}` | Modifier une partie des informations d'un patient |
-| `DELETE` | `/api/patients/{id}` | Supprimer un patient |
-| `GET` | `/api/patients/{id}/demandes-rendez-vous` | Lister les demandes d'un patient |
+| `GET` | `/api/v1/patients` | Lister les patients |
+| `GET` | `/api/v1/patients?nom=diop` | Filtrer les patients par nom |
+| `GET` | `/api/v1/patients?page=0&size=3` | Paginer les patients |
+| `GET` | `/api/v1/patients/{id}` | Afficher un patient |
+| `POST` | `/api/v1/patients` | Créer un patient |
+| `PUT` | `/api/v1/patients/{id}` | Remplacer toutes les informations d'un patient |
+| `PATCH` | `/api/v1/patients/{id}` | Modifier une partie des informations d'un patient |
+| `DELETE` | `/api/v1/patients/{id}` | Supprimer un patient |
+| `GET` | `/api/v1/patients/{id}/demandes-rendez-vous` | Lister les demandes d'un patient |
 
 Exemple de création :
 
@@ -76,12 +76,13 @@ Exemple de création :
 
 | Méthode | URL | Rôle |
 | --- | --- | --- |
-| `GET` | `/api/demandes-rendez-vous` | Lister les demandes |
-| `GET` | `/api/demandes-rendez-vous/{id}` | Afficher une demande |
-| `POST` | `/api/demandes-rendez-vous` | Créer une demande |
-| `PUT` | `/api/demandes-rendez-vous/{id}` | Remplacer toute une demande |
-| `PATCH` | `/api/demandes-rendez-vous/{id}` | Modifier une partie d'une demande |
-| `DELETE` | `/api/demandes-rendez-vous/{id}` | Supprimer une demande |
+| `GET` | `/api/v1/demandes-rendez-vous` | Lister les demandes |
+| `GET` | `/api/v1/demandes-rendez-vous?page=0&size=3` | Paginer les demandes |
+| `GET` | `/api/v1/demandes-rendez-vous/{id}` | Afficher une demande |
+| `POST` | `/api/v1/demandes-rendez-vous` | Créer une demande |
+| `PUT` | `/api/v1/demandes-rendez-vous/{id}` | Remplacer toute une demande |
+| `PATCH` | `/api/v1/demandes-rendez-vous/{id}` | Modifier une partie d'une demande |
+| `DELETE` | `/api/v1/demandes-rendez-vous/{id}` | Supprimer une demande |
 
 Exemple de création :
 
@@ -104,15 +105,36 @@ Codes de statut utilisés :
 | --- | --- |
 | `200` | Requête traitée avec succès |
 | `201` | Ressource créée |
-| `204` | Ressource supprimée, sans contenu retourné |
 | `400` | Requête invalide ou données non valides |
 | `404` | Ressource introuvable |
 | `500` | Erreur interne du serveur |
 
+## Format de réponse standard
+
+Toutes les routes retournent une réponse structurée avec les mêmes clés.
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Patients récupérés avec succès",
+  "data": {
+    "content": [],
+    "page": 0,
+    "size": 5,
+    "totalElements": 0,
+    "totalPages": 0,
+    "first": true,
+    "last": true
+  },
+  "timestamp": "2026-05-25T02:30:00"
+}
+```
+
 ## Notes de conception
 
-- `@PathVariable` est utilisé pour identifier une ressource dans l'URL, par exemple `/api/patients/1`.
-- `@RequestParam` est utilisé pour filtrer ou paginer une liste, par exemple `/api/patients?nom=diop&page=0&size=3`.
+- `@PathVariable` est utilisé pour identifier une ressource dans l'URL, par exemple `/api/v1/patients/1`.
+- `@RequestParam` est utilisé pour filtrer ou paginer une liste, par exemple `/api/v1/patients?nom=diop&page=0&size=3`.
 - Les contrôleurs retournent des `ResponseEntity` pour maîtriser les codes HTTP.
 - Les entités ne sont pas exposées directement : les échanges passent par des DTO.
 - Les DTO d'entrée sont validés avant le traitement métier.
@@ -124,13 +146,12 @@ Exemple de réponse d'erreur :
 
 ```json
 {
-  "timestamp": "2026-05-25T02:30:00",
+  "success": false,
   "status": 400,
-  "error": "Bad Request",
   "message": "La requête contient des données invalides",
-  "path": "/api/patients",
-  "validationErrors": {
+  "data": {
     "email": "L'email est invalide"
-  }
+  },
+  "timestamp": "2026-05-25T02:30:00"
 }
 ```

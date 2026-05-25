@@ -12,6 +12,12 @@ import ism.l3.spring.entity.Patient;
 @Component
 public class DemandeRendezVousMapper {
 
+    private final DateMapper dateMapper;
+
+    public DemandeRendezVousMapper(DateMapper dateMapper) {
+        this.dateMapper = dateMapper;
+    }
+
     public DemandeRendezVous toEntity(DemandeRendezVousRequest request, Patient patient) {
         LocalDateTime dateDemande = request.dateDemande();
         if (dateDemande == null && request.date() != null && request.heureDebut() != null) {
@@ -38,10 +44,10 @@ public class DemandeRendezVousMapper {
         return new DemandeRendezVousResponse(
                 demande.getId(),
                 demande.getNumero(),
-                demande.getDate(),
-                demande.getHeureDebut(),
-                demande.getHeureFin(),
-                demande.getDateDemande(),
+                dateMapper.toFrenchDate(demande.getDate()),
+                dateMapper.toFrenchTime(demande.getHeureDebut()),
+                dateMapper.toFrenchTime(demande.getHeureFin()),
+                dateMapper.toFrenchDateTime(demande.getDateDemande()),
                 demande.getDescription(),
                 demande.getSpecialite(),
                 patientId,

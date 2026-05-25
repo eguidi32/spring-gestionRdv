@@ -21,6 +21,7 @@ import ism.l3.spring.entity.Patient;
 import ism.l3.spring.mapper.DemandeRendezVousMapper;
 import ism.l3.spring.service.DemandeService;
 import ism.l3.spring.service.PatientService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -43,33 +44,21 @@ public class DemandeRendezVousController {
     @GetMapping("/{id}")
     public ResponseEntity<DemandeRendezVousResponse> trouverDemande(@PathVariable Long id) {
         DemandeRendezVous demande = demandeService.findById(id);
-        if (demande == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(demandeMapper.toResponse(demande));
     }
 
     @PostMapping
-    public ResponseEntity<DemandeRendezVousResponse> creerDemande(@RequestBody DemandeRendezVousRequest request) {
+    public ResponseEntity<DemandeRendezVousResponse> creerDemande(@Valid @RequestBody DemandeRendezVousRequest request) {
         Patient patient = patientService.findById(request.getPatientId());
-        if (patient == null) {
-            return ResponseEntity.notFound().build();
-        }
         DemandeRendezVous saved = demandeService.creerDemande(demandeMapper.toEntity(request, patient));
         return ResponseEntity.status(HttpStatus.CREATED).body(demandeMapper.toResponse(saved));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<DemandeRendezVousResponse> modifierDemande(@PathVariable Long id,
-            @RequestBody DemandeRendezVousRequest request) {
+            @Valid @RequestBody DemandeRendezVousRequest request) {
         Patient patient = patientService.findById(request.getPatientId());
-        if (patient == null) {
-            return ResponseEntity.notFound().build();
-        }
         DemandeRendezVous demande = demandeService.modifierDemande(id, demandeMapper.toEntity(request, patient));
-        if (demande == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(demandeMapper.toResponse(demande));
     }
 
@@ -77,21 +66,13 @@ public class DemandeRendezVousController {
     public ResponseEntity<DemandeRendezVousResponse> modifierPartiellement(@PathVariable Long id,
             @RequestBody DemandeRendezVousRequest request) {
         Patient patient = request.getPatientId() == null ? null : patientService.findById(request.getPatientId());
-        if (request.getPatientId() != null && patient == null) {
-            return ResponseEntity.notFound().build();
-        }
         DemandeRendezVous demande = demandeService.modifierPartiellement(id, demandeMapper.toEntity(request, patient));
-        if (demande == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(demandeMapper.toResponse(demande));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimerDemande(@PathVariable Long id) {
-        if (!demandeService.supprimerDemande(id)) {
-            return ResponseEntity.notFound().build();
-        }
+        demandeService.supprimerDemande(id);
         return ResponseEntity.noContent().build();
     }
 }

@@ -2,9 +2,12 @@ package ism.l3.spring.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import ism.l3.spring.entity.Patient;
+import ism.l3.spring.exception.ResourceNotFoundException;
 import ism.l3.spring.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -25,6 +28,11 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
+    public Page<Patient> listerPatients(Pageable pageable) {
+        return patientRepository.findAll(pageable);
+    }
+
+    @Override
     public List<Patient> rechercherParNom(String nom) {
         if (nom == null || nom.isBlank()) {
             return listerPatients();
@@ -33,16 +41,22 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
+    public Page<Patient> rechercherParNom(String nom, Pageable pageable) {
+        if (nom == null || nom.isBlank()) {
+            return listerPatients(pageable);
+        }
+        return patientRepository.rechercherParNom(nom.trim(), pageable);
+    }
+
+    @Override
     public Patient findById(Long id) {
-        return patientRepository.findById(id).orElse(null);
+        return patientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Patient introuvable avec l'id " + id));
     }
 
     @Override
     public Patient modifierPatient(Long id, Patient patient) {
         Patient existing = findById(id);
-        if (existing == null) {
-            return null;
-        }
         existing.setNom(patient.getNom());
         existing.setPrenom(patient.getPrenom());
         existing.setTelephone(patient.getTelephone());
@@ -53,9 +67,6 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public Patient modifierPartiellement(Long id, Patient patient) {
         Patient existing = findById(id);
-        if (existing == null) {
-            return null;
-        }
         if (patient.getNom() != null) {
             existing.setNom(patient.getNom());
         }
@@ -74,7 +85,7 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public boolean supprimerPatient(Long id) {
         if (!patientRepository.existsById(id)) {
-            return false;
+            throw new ResourceNotFoundException("Patient introuvable avec l'id " + id);
         }
         patientRepository.deleteById(id);
         return true;

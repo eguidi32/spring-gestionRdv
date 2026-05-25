@@ -2,6 +2,8 @@ package ism.l3.spring.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,6 +25,7 @@ import ism.l3.spring.mapper.DemandeRendezVousMapper;
 import ism.l3.spring.mapper.PatientMapper;
 import ism.l3.spring.service.DemandeService;
 import ism.l3.spring.service.PatientService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -36,34 +39,29 @@ public class PatientController {
     private final DemandeRendezVousMapper demandeMapper;
 
     @GetMapping
-    public ResponseEntity<List<PatientResponse>> listerPatients(@RequestParam(required = false) String nom) {
-        List<PatientResponse> patients = patientService.rechercherParNom(nom).stream()
-                .map(patientMapper::toResponse)
-                .toList();
+    public ResponseEntity<Page<PatientResponse>> listerPatients(@RequestParam(required = false) String nom,
+            Pageable pageable) {
+        Page<PatientResponse> patients = patientService.rechercherParNom(nom, pageable)
+                .map(patientMapper::toResponse);
         return ResponseEntity.ok(patients);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<PatientResponse> trouverPatient(@PathVariable Long id) {
         Patient patient = patientService.findById(id);
-        if (patient == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(patientMapper.toResponse(patient));
     }
 
     @PostMapping
-    public ResponseEntity<PatientResponse> creerPatient(@RequestBody PatientRequest request) {
+    public ResponseEntity<PatientResponse> creerPatient(@Valid @RequestBody PatientRequest request) {
         Patient saved = patientService.creerPatient(patientMapper.toEntity(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(patientMapper.toResponse(saved));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<PatientResponse> modifierPatient(@PathVariable Long id, @RequestBody PatientRequest request) {
+    public ResponseEntity<PatientResponse> modifierPatient(@PathVariable Long id,
+            @Valid @RequestBody PatientRequest request) {
         Patient patient = patientService.modifierPatient(id, patientMapper.toEntity(request));
-        if (patient == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(patientMapper.toResponse(patient));
     }
 
@@ -71,25 +69,18 @@ public class PatientController {
     public ResponseEntity<PatientResponse> modifierPartiellement(@PathVariable Long id,
             @RequestBody PatientRequest request) {
         Patient patient = patientService.modifierPartiellement(id, patientMapper.toEntity(request));
-        if (patient == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(patientMapper.toResponse(patient));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimerPatient(@PathVariable Long id) {
-        if (!patientService.supprimerPatient(id)) {
-            return ResponseEntity.notFound().build();
-        }
+        patientService.supprimerPatient(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}/demandes-rendez-vous")
     public ResponseEntity<List<DemandeRendezVousResponse>> listerDemandesPatient(@PathVariable Long id) {
-        if (patientService.findById(id) == null) {
-            return ResponseEntity.notFound().build();
-        }
+        patientService.findById(id);
         List<DemandeRendezVousResponse> demandes = demandeService.listerDemandesPatient(id).stream()
                 .map(demandeMapper::toResponse)
                 .toList();

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import ism.l3.spring.entity.DemandeRendezVous;
+import ism.l3.spring.exception.ResourceNotFoundException;
 import ism.l3.spring.repository.DemandeRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -31,15 +32,13 @@ public class DemandeServiceImpl implements DemandeService {
 
     @Override
     public DemandeRendezVous findById(Long id) {
-        return demandeRepository.findById(id).orElse(null);
+        return demandeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Demande de rendez-vous introuvable avec l'id " + id));
     }
 
     @Override
     public DemandeRendezVous modifierDemande(Long id, DemandeRendezVous demande) {
         DemandeRendezVous existing = findById(id);
-        if (existing == null) {
-            return null;
-        }
         existing.setDateDemande(demande.getDateDemande());
         existing.setDescription(demande.getDescription());
         existing.setSpecialite(demande.getSpecialite());
@@ -50,9 +49,6 @@ public class DemandeServiceImpl implements DemandeService {
     @Override
     public DemandeRendezVous modifierPartiellement(Long id, DemandeRendezVous demande) {
         DemandeRendezVous existing = findById(id);
-        if (existing == null) {
-            return null;
-        }
         if (demande.getDateDemande() != null) {
             existing.setDateDemande(demande.getDateDemande());
         }
@@ -71,7 +67,7 @@ public class DemandeServiceImpl implements DemandeService {
     @Override
     public boolean supprimerDemande(Long id) {
         if (!demandeRepository.existsById(id)) {
-            return false;
+            throw new ResourceNotFoundException("Demande de rendez-vous introuvable avec l'id " + id);
         }
         demandeRepository.deleteById(id);
         return true;

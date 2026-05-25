@@ -53,6 +53,7 @@ Toutes les ressources sont exposées sous le préfixe `/api`.
 | --- | --- | --- |
 | `GET` | `/api/patients` | Lister les patients |
 | `GET` | `/api/patients?nom=diop` | Filtrer les patients par nom |
+| `GET` | `/api/patients?page=0&size=3` | Paginer les patients |
 | `GET` | `/api/patients/{id}` | Afficher un patient |
 | `POST` | `/api/patients` | Créer un patient |
 | `PUT` | `/api/patients/{id}` | Remplacer toutes les informations d'un patient |
@@ -100,11 +101,30 @@ Codes de statut utilisés :
 | `200` | Requête traitée avec succès |
 | `201` | Ressource créée |
 | `204` | Ressource supprimée, sans contenu retourné |
+| `400` | Requête invalide ou données non valides |
 | `404` | Ressource introuvable |
+| `500` | Erreur interne du serveur |
 
 ## Notes de conception
 
 - `@PathVariable` est utilisé pour identifier une ressource dans l'URL, par exemple `/api/patients/1`.
-- `@RequestParam` est utilisé pour filtrer une liste, par exemple `/api/patients?nom=diop`.
+- `@RequestParam` est utilisé pour filtrer ou paginer une liste, par exemple `/api/patients?nom=diop&page=0&size=3`.
 - Les contrôleurs retournent des `ResponseEntity` pour maîtriser les codes HTTP.
 - Les entités ne sont pas exposées directement : les échanges passent par des DTO.
+- Les DTO d'entrée sont validés avant le traitement métier.
+- Les erreurs sont centralisées dans un `GlobalExceptionHandler`.
+
+Exemple de réponse d'erreur :
+
+```json
+{
+  "timestamp": "2026-05-25T02:30:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "La requête contient des données invalides",
+  "path": "/api/patients",
+  "validationErrors": {
+    "email": "L'email est invalide"
+  }
+}
+```
